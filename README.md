@@ -2,6 +2,10 @@
 
 A single-`.exe`, local-first Windows application for job seekers to track **LinkedIn** and **Email** outreach, manage a daily **To-Do checklist** with automatic **3-day follow-up pop-up notifications**, and generate **200-character LinkedIn referral messages** and **outreach emails** with an AI assistant.
 
+## Download & Run (Windows)
+1. Download `SmartRecrutee.exe` from the [Releases](https://github.com/kpsafvan/smart-job/releases) page.
+2. Double-click `SmartRecrutee.exe` — it launches in your browser and stays in the Windows System Tray for 3-day follow-up pop-up notifications.
+
 ## Features
 - **To-Do Checklist (Home):** Surfaces LinkedIn & Email follow-ups automatically once their 3-day reminder is due, alongside manual tasks, snooze controls (`+1d` / `+3d`), and inline original message previews.
 - **LinkedIn & Email Trackers:** Sorted and grouped by **Company** and **Person**, with quick status updates (*Followed Up*, *Replied*, *Referred*), `mailto:` launch, and CSV export.
