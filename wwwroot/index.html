@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Recrutee — Job Outreach &amp; Follow-Up Tracker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">S</span>
+        <div>
+          <div class="brand-name">Smart Recrutee</div>
+          <div class="brand-sub">Local Outreach &amp; Referral Tracker</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="nav-tabs">
+        <button class="nav-tab active" data-tab="todos">
+          To-Do <span class="badge" id="todo-badge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="linkedin">LinkedIn</button>
+        <button class="nav-tab" data-tab="email">Emails</button>
+        <button class="nav-tab" data-tab="ai">AI Writer</button>
+        <button class="nav-tab" data-tab="settings">Settings</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="check-reminders-btn" title="Check due 3-day follow-ups now">
+          Check Reminders
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TO-DO PAGE -->
+    <section id="tab-todos" class="tab-panel active">
+      <div class="page-header">
+        <div>
+          <h1>Daily To-Do Checklist</h1>
+          <p class="muted">Follow-ups appear automatically once their 3-day reminder is due. Add manual job tasks anytime.</p>
+        </div>
+      </div>
+
+      <form id="manual-todo-form" class="card quick-add">
+        <input type="text" id="todo-title" placeholder="Add a manual task (e.g., Tailor resume for Stripe backend role)" required />
+        <input type="text" id="todo-notes" placeholder="Optional notes / company" />
+        <input type="date" id="todo-due" title="Due date" />
+        <button type="submit" class="btn btn-primary">+ Add Task</button>
+      </form>
+
+      <div class="toolbar">
+        <div class="chip-group" id="todo-filters">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="linkedin">LinkedIn</button>
+          <button class="chip" data-filter="email">Email</button>
+          <button class="chip" data-filter="manual">Manual</button>
+        </div>
+        <input type="search" id="todo-search" class="search-input" placeholder="Search company, person, or task..." />
+      </div>
+
+      <div id="todos-container"></div>
+    </section>
+
+    <!-- LINKEDIN PAGE -->
+    <section id="tab-linkedin" class="tab-panel">
+      <div class="page-header">
+        <div>
+          <h1>LinkedIn Outreach</h1>
+          <p class="muted">Sorted by company and contact. Auto-reminds after 3 days if no reply.</p>
+        </div>
+        <button class="btn btn-primary" id="add-linkedin-btn">+ Log LinkedIn Message</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="chip-group">
+          <button class="chip active" data-view="grouped" data-channel="linkedin">Grouped by Company</button>
+          <button class="chip" data-view="table" data-channel="linkedin">Table View</button>
+        </div>
+        <input type="search" id="linkedin-search" class="search-input" placeholder="Search company, person, or role..." />
+      </div>
+
+      <div id="linkedin-container"></div>
+    </section>
+
+    <!-- EMAIL PAGE -->
+    <section id="tab-email" class="tab-panel">
+      <div class="page-header">
+        <div>
+          <h1>Email Outreach</h1>
+          <p class="muted">Sorted by company and contact. Auto-reminds after 3 days if no reply.</p>
+        </div>
+        <button class="btn btn-primary" id="add-email-btn">+ Log Email</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="chip-group">
+          <button class="chip active" data-view="grouped" data-channel="email">Grouped by Company</button>
+          <button class="chip" data-view="table" data-channel="email">Table View</button>
+        </div>
+        <input type="search" id="email-search" class="search-input" placeholder="Search company, recipient, or subject..." />
+      </div>
+
+      <div id="email-container"></div>
+    </section>
+
+    <!-- AI WRITER PAGE -->
+    <section id="tab-ai" class="tab-panel">
+      <div class="page-header">
+        <div>
+          <h1>AI Message Writer</h1>
+          <p class="muted">Generate 200-character LinkedIn referral requests or outreach emails with customizable prompts.</p>
+        </div>
+        <div class="chip-group" id="ai-mode-tabs">
+          <button class="chip active" data-mode="linkedin_referral">LinkedIn Referral (&le;200 chars)</button>
+          <button class="chip" data-mode="email_referral">Email Outreach</button>
+        </div>
+      </div>
+
+      <div class="ai-grid">
+        <div class="card">
+          <h2>Target Context</h2>
+          <div class="form-grid">
+            <label>
+              Company *
+              <input type="text" id="ai-company" placeholder="e.g., Stripe" />
+            </label>
+            <label>
+              Person Name *
+              <input type="text" id="ai-person" placeholder="e.g., Alex Chen" />
+            </label>
+            <label>
+              Person Role
+              <input type="text" id="ai-role" placeholder="e.g., Staff Software Engineer" />
+            </label>
+            <label>
+              Target Job Title / ID
+              <input type="text" id="ai-job" placeholder="e.g., Backend Engineer" />
+            </label>
+            <label class="full">
+              Extra Context / Common Ground
+              <input type="text" id="ai-context" placeholder="e.g., Both graduated from State U; admired your post on distributed queues" />
+            </label>
+            <label>
+              Tone
+              <select id="ai-tone">
+                <option value="polite and concise">Polite &amp; Concise</option>
+                <option value="warm and conversational">Warm &amp; Conversational</option>
+                <option value="direct and professional">Direct &amp; Professional</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="prompt-editor" id="prompt-editor">
+            <summary>Configure Prompt Template (Saved in SQLite)</summary>
+            <div class="prompt-vars">
+              Variables: <code>{{company}}</code> <code>{{person_name}}</code> <code>{{person_role}}</code>
+              <code>{{job_title}}</code> <code>{{extra_context}}</code> <code>{{my_bio}}</code> <code>{{tone}}</code>
+            </div>
+            <label>
+              System Prompt
+              <textarea id="prompt-system" rows="3"></textarea>
+            </label>
+            <label>
+              User Prompt Template
+              <textarea id="prompt-user" rows="4"></textarea>
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="save-prompt-btn">Save Prompt</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="reset-prompt-btn">Reset to Default</button>
+            </div>
+          </details>
+
+          <div class="btn-row mt-md">
+            <button type="button" class="btn btn-primary" id="ai-generate-btn">Generate with AI</button>
+            <button type="button" class="btn btn-secondary" id="ai-copy-prompt-btn" title="Works even without an API key">
+              Copy Prompt for ChatGPT Web
+            </button>
+            <a class="btn btn-ghost btn-sm" href="https://chatgpt.com" target="_blank" rel="noreferrer">Open chatgpt.com &#8599;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="output-header">
+            <h2>Generated Message</h2>
+            <span id="ai-char-counter" class="char-counter">0 / 200 chars</span>
+          </div>
+          <div id="ai-warning" class="alert hidden"></div>
+
+          <div id="ai-email-subject-wrap" class="hidden">
+            <label>
+              Email Subject
+              <input type="text" id="ai-output-subject" placeholder="Generated subject line..." />
+            </label>
+          </div>
+
+          <label>
+            <span id="ai-output-label">LinkedIn Message (editable)</span>
+            <textarea id="ai-output-body" rows="8" placeholder="Click 'Generate with AI' or paste output from ChatGPT Web here..."></textarea>
+          </label>
+
+          <div class="btn-row mt-md">
+            <button type="button" class="btn btn-secondary" id="ai-copy-output-btn">Copy Message</button>
+            <button type="button" class="btn btn-success" id="ai-save-tracker-btn">Save to Tracker (+3d Reminder)</button>
+            <button type="button" class="btn btn-secondary hidden" id="ai-mailto-btn">Open in Mail App</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS PAGE -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="page-header">
+        <div>
+          <h1>Settings &amp; Profile</h1>
+          <p class="muted">Configure your mini-bio, AI token/provider, and default 3-day reminder behavior.</p>
+        </div>
+      </div>
+
+      <form id="settings-form" class="settings-grid">
+        <div class="card">
+          <h2>My Background (<code>{{my_bio}}</code>)</h2>
+          <p class="muted small">Used automatically in AI prompts so you don't have to re-explain your experience.</p>
+          <label>
+            Mini-Bio / Key Skills / Resume Highlights
+            <textarea id="set-bio" rows="5" placeholder="e.g., Backend engineer with 3 years in Go/Python, scaled payment APIs at FinTech Corp, MS in CS."></textarea>
+          </label>
+
+          <h2 class="mt-md">Reminders &amp; Data</h2>
+          <label>
+            Default Follow-Up Delay (Days)
+            <input type="number" id="set-days" min="1" max="60" value="3" />
+          </label>
+          <div class="db-path-box mt-sm">
+            <span class="muted small">Local SQLite Database:</span>
+            <code id="db-path-text">Loading...</code>
+          </div>
+          <div class="btn-row mt-md">
+            <a class="btn btn-secondary" href="/api/export/csv" download>Export Outreach CSV</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>AI Token &amp; Provider</h2>
+          <p class="muted small">Supports OpenAI (ChatGPT), Google Gemini, Anthropic Claude, Groq, or local Ollama. Stored locally on your PC.</p>
+          <label>
+            Provider Preset
+            <select id="set-provider">
+              <option value="openai">OpenAI (ChatGPT API)</option>
+              <option value="gemini">Google Gemini (AI Studio)</option>
+              <option value="claude">Anthropic Claude (Messages API)</option>
+              <option value="groq">Groq (OpenAI-Compatible)</option>
+              <option value="ollama">Local Ollama (No API Key Needed)</option>
+              <option value="custom">Custom OpenAI-Compatible</option>
+            </select>
+          </label>
+          <label>
+            API Base URL
+            <input type="url" id="set-baseurl" placeholder="https://api.openai.com/v1" />
+          </label>
+          <label>
+            Model Name
+            <input type="text" id="set-model" placeholder="gpt-4o-mini" />
+          </label>
+          <label>
+            API Key / Token
+            <div class="input-with-btn">
+              <input type="password" id="set-apikey" placeholder="sk-..." autocomplete="off" />
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-key-btn">Show</button>
+            </div>
+          </label>
+
+          <div class="btn-row mt-md">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button type="button" class="btn btn-secondary" id="test-ai-btn">Test Connection</button>
+          </div>
+          <div id="test-ai-result" class="muted small mt-sm"></div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- OUTREACH ADD/EDIT MODAL -->
+  <div id="outreach-modal" class="modal hidden">
+    <div class="modal-backdrop" id="modal-close-bg"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Log Outreach</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="modal-close-btn">&#10005;</button>
+      </div>
+      <form id="outreach-form">
+        <input type="hidden" id="out-id" />
+        <input type="hidden" id="out-channel" />
+        <div class="form-grid">
+          <label>
+            Company *
+            <input type="text" id="out-company" required placeholder="e.g., Stripe" />
+          </label>
+          <label>
+            Person Name *
+            <input type="text" id="out-person" required placeholder="e.g., Alex Chen" />
+          </label>
+          <label>
+            Person Role
+            <input type="text" id="out-role" placeholder="e.g., Staff Engineer" />
+          </label>
+          <label id="out-contact-label">
+            LinkedIn Profile URL
+            <input type="text" id="out-contact" placeholder="https://linkedin.com/in/..." />
+          </label>
+          <label>
+            Target Role / Job Link
+            <input type="text" id="out-job" placeholder="e.g., Senior Backend Engineer" />
+          </label>
+          <label>
+            Status
+            <select id="out-status">
+              <option value="sent">Sent</option>
+              <option value="follow_up_needed">Follow-Up Needed</option>
+              <option value="followed_up">Followed Up</option>
+              <option value="replied">Replied</option>
+              <option value="referred">Referred</option>
+              <option value="interview">Interview</option>
+              <option value="closed">Closed</option>
+            </select>
+          </label>
+          <label>
+            Sent Date &amp; Time
+            <input type="datetime-local" id="out-sent" />
+          </label>
+          <label>
+            Reminder Delay (Days)
+            <input type="number" id="out-days" min="1" max="60" value="3" />
+          </label>
+          <label class="full hidden" id="out-subject-wrap">
+            Email Subject
+            <input type="text" id="out-subject" placeholder="Referral request for..." />
+          </label>
+          <label class="full">
+            Message Sent / Notes
+            <textarea id="out-body" rows="5" placeholder="Paste the message you sent..."></textarea>
+          </label>
+        </div>
+        <div class="btn-row mt-md modal-footer">
+          <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
