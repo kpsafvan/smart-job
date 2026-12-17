@@ -8,6 +8,10 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>SmartRecrutee</AssemblyName>
     <RootNamespace>SmartRecrutee</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>Smart Recrutee</Product>
+    <Authors>K P Safvan</Authors>
+    <Description>Local-first job outreach, 3-day follow-up reminder, and AI referral writer.</Description>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <EnableDefaultContentItems>false</EnableDefaultContentItems>

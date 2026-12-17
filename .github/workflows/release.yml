@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Run tests
+        run: dotnet run --project SmartRecrutee.Tests/SmartRecrutee.Tests.csproj
+
+      - name: Publish single-file executable
+        run: dotnet publish SmartRecrutee.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist
+
+      - name: Package zip and checksum
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/SmartRecrutee.exe -DestinationPath dist/SmartRecrutee-win-x64.zip -Force
+          $hash = (Get-FileHash dist/SmartRecrutee-win-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  SmartRecrutee-win-x64.zip" | Out-File -Encoding ascii dist/SmartRecrutee-win-x64.zip.sha256
+
+      - name: Upload GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SmartRecrutee-win-x64.zip
+            dist/SmartRecrutee-win-x64.zip.sha256
+          generate_release_notes: true
